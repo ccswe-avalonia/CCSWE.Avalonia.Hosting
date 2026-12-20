@@ -1,12 +1,6 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-# Project
-
-`CCSWE.Avalonia.Hosting` is a small library suite that bootstraps an Avalonia desktop app on the .NET **Generic
-Host** (DI, hosted-service lifecycle, configuration, logging) so an app's `Program.Main` is just *create a
-builder, register services, build, run*. See `README.md` for usage. Target framework: `src/Directory.Build.props`; Avalonia: `src/Directory.Packages.props`.
+Guidance for working in this repository. Before changing code, read [CONTRIBUTING.md](CONTRIBUTING.md) (build, pack, pull requests) and [docs/dotnet-conventions.md](docs/dotnet-conventions.md) (C# and tests). Usage: [README.md](README.md).
 
 ## Architecture — two packages on one namespace
 
@@ -40,54 +34,13 @@ advanced lifetime coordination uses `app.Host`. The previewer entry point is `De
 (no host). Dev-tools (`WithDeveloperTools()`) stay in the **consuming app's** `#if DEBUG ConfigureAppBuilder(...)` —
 the library must not reference `AvaloniaUI.DiagnosticsSupport`.
 
-## Build / pack / publish
+## Dependencies and publishing
 
-```bash
-dotnet build src/CCSWE.Avalonia.Hosting.slnx -c Release
-dotnet test  src/CCSWE.Avalonia.Hosting.slnx
-dotnet pack  src/CCSWE.Avalonia.Hosting.slnx -c Release -o artifacts
-dotnet tool restore && dotnet validate package local artifacts/*.nupkg   # Source Link, determinism, symbols
-```
+- Hosting.Desktop references only `Avalonia.Desktop`; Avalonia comes through it, so the platform packages can't resolve to a different version. The build fails if a direct reference is added.
+- `Microsoft.Extensions.*` stays on the target framework's .NET major (10): Hosting.Desktop's packed version is every consumer's minimum, so majors move with the target framework and Dependabot ignores them.
+- Versions come from Nerdbank.GitVersioning (`version.json`). The major tracks the Avalonia major; minor and patch are the library's own.
+- A push to `master` publishes both packages to NuGet.org when it changes `src` (test projects excluded), a `Directory.*.props`, `version.json` or `global.json`. The workflow is `.github/workflows/dotnet-build-library.yml`.
 
-Central Package Management (`src/Directory.Packages.props`); never put `Version=` on a `<PackageReference>`.
-`Microsoft.Extensions.*` stays on the TFM's .NET major (10): Hosting.Desktop's packed version is every consumer's
-minimum, so majors move with the TFM and Dependabot ignores them. Source Link comes from the SDK (no package).
-Versioning via Nerdbank.GitVersioning (`version.json`); the major tracks the Avalonia major; minor/patch are the
-library's own, not Avalonia's. Hosting.Desktop references only `Avalonia.Desktop` (Avalonia comes through it), so the
-platform packages can't resolve to a different version than `Avalonia`. CI
-(`.github/workflows/dotnet-build-library.yml` → `ccswe-apps/actions` `dotnet-build-library.yml`, `validate-packages: true`)
-builds/tests/packs/validates;
-a `master` push that changes `src` (or `version.json`/`global.json`) publishes both packages to NuGet.org and
-sends `update-dependencies` to the `ccswe-apps` listeners.
+## Tests
 
-## Coding standards
-
-Standard C# conventions: 4-space indent, Allman braces, explicit access modifiers, file-scoped namespaces,
-`using`s outside the namespace (System first, then third-party, then project). `LangVersion`,
-`ImplicitUsings` and `Nullable` are set solution-wide in `src/Directory.Build.props`. `[PublicAPI]` (JetBrains.Annotations) on the public surface;
-`GenerateDocumentationFile` is on, so document public/internal members (use `<inheritdoc />` for interface
-implementations where the base doc suffices). `[ExcludeFromCodeCoverage]` on composition-only/log-only types.
-
-- **Formatting:** always brace control flow (never omit for single-line bodies); one statement/declaration per
-  line; one blank line between members, no consecutive blanks.
-- **Naming:** `PascalCase` types/methods/properties/constants; `camelCase` locals/parameters; `_camelCase`
-  private fields; `I`-prefixed interfaces. Two-letter acronyms upper-case (`IO`, `UI`), longer ones PascalCase
-  (`Http`, `Json`). Use `nameof()` over string literals for member names.
-- **Language style:** `var` when the type is inferred; keyword types (`string`, not `String`); string
-  interpolation over concatenation; `&&`/`||` not `&`/`|`; `async`/`await` (never `.Result`/`.Wait()`);
-  expression-bodied members for single-line getters/methods.
-- **Member order:** group by kind (constants/`static readonly`, fields, ctors, properties, methods) and
-  alphabetize within each group regardless of access; nested types go last in the file.
-- **Frozen collections:** any never-mutated `static readonly` `HashSet<T>`/`Dictionary<TKey,TValue>` should be a
-  `FrozenSet<T>`/`FrozenDictionary<TKey,TValue>` (`System.Collections.Frozen`), built via
-  `.ToFrozenSet(comparer)`/`.ToFrozenDictionary()` — faster lookups, and the type signals "immutable lookup".
-
-## Testing
-
-NUnit, Moq for mocking (mock `ILogger` with a logger fake rather than raw setups).
-`<ClassUnderTest>Tests` (not sealed, `[SuppressMessage("ReSharper", "InconsistentNaming")]`) with nested
-`When_<Method>_Is_Called` classes inheriting the outer and `It_<behavior>` methods; AAA with blank-line separation
-(no `// Arrange` comments). Test projects sit **physically under `src/`**
-(no on-disk `tests/` folder) and appear under a `/tests/` solution folder; named `<ProjectUnderTest>.UnitTests`.
-Tests stay off the UI thread (`Run()` only with a throwing AppBuilder factory, which never reaches the desktop lifetime);
-cover options/builder/host wiring. `HostStopBridge` holds the host-stop → UI shutdown logic, tested without a UI.
+Tests stay off the UI thread: `Run()` only with a throwing `AppBuilder` factory, which never reaches the desktop lifetime. Cover options, builder and host wiring. `HostStopBridge` holds the host-stop to UI-shutdown logic and is tested without a UI.
