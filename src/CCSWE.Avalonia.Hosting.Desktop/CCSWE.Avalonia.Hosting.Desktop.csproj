@@ -12,8 +12,7 @@
 
   <ItemGroup>
     <!-- Avalonia comes through Avalonia.Desktop, so the two (and the platform packages) can't resolve to
-         mismatched versions. -->
-    <PackageReference Include="Avalonia" VersionOverride="12.2.0" />
+         mismatched versions. CheckAvaloniaReference fails the build if an update adds it here. -->
     <PackageReference Include="Avalonia.Desktop" VersionOverride="[12.1.0, 13.0.0)" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
@@ -30,5 +29,13 @@
     <None Include="README.md" Pack="true" PackagePath="/" />
     <None Include="ccswe-logo.png" Pack="true" PackagePath="/" />
   </ItemGroup>
+
+  <Target Name="CheckAvaloniaReference" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <_DirectAvaloniaReference Include="@(PackageReference)" Condition="'%(Identity)' == 'Avalonia'" />
+    </ItemGroup>
+    <Error Condition="'@(_DirectAvaloniaReference)' != ''"
+           Text="Remove the direct Avalonia reference: Avalonia comes through Avalonia.Desktop, so the two can't resolve to mismatched versions." />
+  </Target>
 
 </Project>
