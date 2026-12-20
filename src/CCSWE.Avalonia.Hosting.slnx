@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/docs/">
     <File Path="../CLAUDE.md" />
+    <File Path="../CONTRIBUTING.md" />
+    <File Path="../docs/dotnet-conventions.md" />
     <File Path="../LICENSE.md" />
     <File Path="../README.md" />
     <File Path="../SECURITY.md" />

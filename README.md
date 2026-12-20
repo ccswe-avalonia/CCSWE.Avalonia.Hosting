@@ -85,6 +85,10 @@ dotnet pack  src/CCSWE.Avalonia.Hosting.slnx -c Release -o artifacts   # both Nu
 The major version tracks the Avalonia major (`12.x` → Avalonia 12.x), via
 [Nerdbank.GitVersioning](https://github.com/dotnet/Nerdbank.GitVersioning).
 
+## Contributing
+
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 [MIT](LICENSE.md) © Cory Charlton / CCSWE.
