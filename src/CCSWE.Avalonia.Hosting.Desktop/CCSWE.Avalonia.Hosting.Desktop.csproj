@@ -13,6 +13,7 @@
   <ItemGroup>
     <!-- Avalonia comes through Avalonia.Desktop, so the two (and the platform packages) can't resolve to
          mismatched versions. CheckAvaloniaReference fails the build if an update adds it here. -->
+    <PackageReference Include="Avalonia" VersionOverride="12.2.2" />
     <PackageReference Include="Avalonia.Desktop" VersionOverride="[12.1.0, 13.0.0)" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
