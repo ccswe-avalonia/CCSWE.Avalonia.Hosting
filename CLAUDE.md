@@ -36,7 +36,7 @@ the library must not reference `AvaloniaUI.DiagnosticsSupport`.
 
 ## Dependencies and publishing
 
-- Hosting.Desktop references only `Avalonia.Desktop`; Avalonia comes through it, so the platform packages can't resolve to a different version. The build fails if a direct reference is added.
+- Hosting.Desktop references only `Avalonia.Desktop`; Avalonia comes through it, so the platform packages can't resolve to a different version. The build fails if a direct reference is added. No project references `Avalonia` directly and `Directory.Packages.props` has no `Avalonia` version: when it had one, Dependabot added the direct reference to Hosting.Desktop with every Avalonia update.
 - `Microsoft.Extensions.*` stays on the target framework's .NET major (10): Hosting.Desktop's packed version is every consumer's minimum, so majors move with the target framework and Dependabot ignores them.
 - Versions come from Nerdbank.GitVersioning (`version.json`). The major tracks the Avalonia major; minor and patch are the library's own.
 - A push to `master` publishes both packages to NuGet.org when it changes `src` (test projects excluded), a `Directory.*.props`, `version.json` or `global.json`. The workflow is `.github/workflows/dotnet-build-library.yml`.
