@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="CCSWE.Avalonia.Material" />
     <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
