@@ -1,4 +1,4 @@
-# Shared C# style. Source: ccswe-apps/repo-standards dotnet/.editorconfig; edit it there, then re-copy.
+# Shared C# style.
 # Repo-specific settings go below the "Repository" line at the end.
 root = true
 
